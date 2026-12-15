@@ -1,0 +1,36 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14213d">
+  <title>{% block title %}Hostribe{% endblock %}</title>
+  <link rel="icon" href="{% static 'images/logo.png' %}">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  <script src="{% static 'js/app.js' %}" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap between">
+      <a class="brand" href="{% url 'landing' %}"><img src="{% static 'images/logo.png' %}" alt="" width="36" height="36"><span>Hostribe</span></a>
+      <nav class="cluster">
+        {% if user.is_authenticated %}
+          <a class="navlink dash" href="{% url 'dashboard' %}">Dashboard</a>
+          <a class="navlink person" href="{% url 'profile' %}"><span class="avatar">{{ user.name|first|upper }}</span><span class="who">{{ user.name }}</span></a>
+          <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn ghost small">Log out</button></form>
+        {% else %}
+          <a class="navlink" href="{% url 'login' %}">Log in</a>
+          <a class="btn small" href="{% url 'signup' %}">Sign up</a>
+        {% endif %}
+      </nav>
+    </div>
+  </header>
+  <main class="wrap">
+    {% for message in messages %}<p class="toast {{ message.tags }}" role="status">{{ message }}</p>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="wrap">Hostribe: spend together, settle fairly.</footer>
+</body>
+</html>

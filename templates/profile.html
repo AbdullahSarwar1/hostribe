@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Profile | Hostribe{% endblock %}
+{% block content %}
+<section class="banner">
+  <div class="cluster">
+    <span class="avatar huge">{{ user.name|first|upper }}</span>
+    <div><h1>{{ user.name }}</h1><p>{{ user.email }}</p></div>
+  </div>
+</section>
+<div class="columns">
+  <form method="post" class="card">
+    {% csrf_token %}
+    <h2>Email</h2>
+    {{ email_form.as_div }}
+    <button class="btn" name="action" value="email">Save email</button>
+  </form>
+  <form method="post" class="card">
+    {% csrf_token %}
+    <h2>Password</h2>
+    {{ password_form.as_div }}
+    <button class="btn" name="action" value="password">Change password</button>
+  </form>
+</div>
+{% endblock %}

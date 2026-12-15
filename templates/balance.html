@@ -1,0 +1,1 @@
+{% if value > 0 %}<strong class="positive">Gets {{ value|floatformat:"2g" }}</strong>{% elif value < 0 %}<strong class="negative">Owes {{ value|stringformat:"s"|slice:"1:"|floatformat:"2g" }}</strong>{% else %}<strong class="settled">Settled up</strong>{% endif %}

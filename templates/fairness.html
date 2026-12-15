@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Work and AI agent | Hostribe{% endblock %}
+{% block content %}
+<section class="sheet wide plain">
+  <form method="post" class="card">
+    {% csrf_token %}
+    <label for="note">What work was done?</label>
+    <textarea id="note" name="note" rows="3" maxlength="300" required placeholder="I cooked dinner and Ali washed the dishes">{{ note }}</textarea>
+    <button class="btn block">Submit</button>
+    <small>Your text and member names are sent to Google Gemini.</small>
+  </form>
+
+  <h2>Work done, last 30 days</h2>
+  <ul class="card chart scroll">
+    {% for row in rows %}
+    <li>
+      <div class="between"><strong>{{ row.user.name }}</strong><span>{{ row.points }} pts, {{ row.share }}%</span></div>
+      <div class="track"><span style="width: {{ row.bar }}%"></span></div>
+    </li>
+    {% endfor %}
+  </ul>
+
+  <a class="btn ghost block" href="{% url 'group' group.pk %}">Back to group</a>
+</section>
+{% endblock %}

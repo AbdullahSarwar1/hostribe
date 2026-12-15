@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Recent activity | Hostribe{% endblock %}
+{% block content %}
+<section class="sheet wide plain">
+  <p class="pill">{{ group.name }}</p>
+  <h1>Recent activity</h1>
+  <ul class="card list scroll">
+    {% for activity in activities %}
+    <li>
+      <span class="avatar">{{ activity.user.name|first|upper }}</span>
+      <span class="grow"><strong>{{ activity.user.name }}</strong> {{ activity.text }}<small>{{ activity.created_at|date:"j M Y, g:i a" }}</small></span>
+    </li>
+    {% empty %}
+    <li class="settled">No activity yet.</li>
+    {% endfor %}
+  </ul>
+  <a class="btn ghost block" href="{% url 'group' group.pk %}">Back to group</a>
+</section>
+{% endblock %}

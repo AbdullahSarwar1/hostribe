@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}{{ title }} | Hostribe{% endblock %}
+{% block content %}
+<section class="card sheet wide">
+  <p class="pill">{{ group.name }}</p>
+  <h1>{{ title }}</h1>
+  <form method="post" id="expense">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div>{{ form.description.as_field_group }}</div>
+    <div class="pair">
+      <div>{{ form.amount.as_field_group }}</div>
+      <div>{{ form.date.as_field_group }}</div>
+    </div>
+    <div>{{ form.paid_by.as_field_group }}</div>
+    <div class="segment">{{ form.split_type.as_field_group }}</div>
+    <fieldset>
+      <legend>Split between</legend>
+      <div class="scroll">
+      {% for use, share in form.rows %}
+      <div class="split">
+        <label>{{ use }} {{ use.label }}</label>
+        <input type="number" step="0.01" min="0.01" placeholder="0.00" name="{{ share.html_name }}" value="{{ share.value|default_if_none:'' }}" aria-label="{{ share.label }}">
+        {{ share.errors }}
+      </div>
+      {% endfor %}
+      </div>
+    </fieldset>
+    <p class="preview" id="preview" aria-live="polite"></p>
+    <button class="btn block">Save expense</button>
+    <a class="btn ghost block" href="{% url 'group' group.pk %}">Cancel</a>
+  </form>
+</section>
+{% endblock %}

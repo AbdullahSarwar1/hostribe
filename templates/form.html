@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}{{ title }} | Hostribe{% endblock %}
+{% block content %}
+<section class="card sheet">
+  <img class="mark" src="{% static 'images/logo.png' %}" alt="" width="56" height="56">
+  <h1>{{ title }}</h1>
+  {% if validlink is False %}
+    <p>This reset link is invalid or has expired.</p>
+    <a class="btn block" href="{% url 'password_reset' %}">Request a new one</a>
+  {% else %}
+    <form method="post">
+      {% csrf_token %}
+      {{ form.as_div }}
+      <button class="btn block">{{ button }}</button>
+      {% if back %}<a class="btn ghost block" href="{{ back }}">Cancel</a>{% endif %}
+    </form>
+    {% if title == "Create account" %}<p class="alt">Already a member? <a href="{% url 'login' %}">Log in</a></p>{% endif %}
+  {% endif %}
+</section>
+{% endblock %}

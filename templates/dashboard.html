@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Hostribe{% endblock %}
+{% block content %}
+<section class="banner">
+  <div class="between">
+    <div><p>Hello, {{ user.name }}</p><h1 class="big">{% include "balance.html" with value=net %}</h1></div>
+    <a class="btn sun" href="{% url 'group_create' %}">New group</a>
+  </div>
+  <dl class="stats">
+    <div><dt>You owe</dt><dd class="negative">{{ owe|floatformat:"2g" }}</dd></div>
+    <div><dt>Owed to you</dt><dd class="positive">{{ owed|floatformat:"2g" }}</dd></div>
+    <div><dt>Active groups</dt><dd>{{ groups|length }}</dd></div>
+  </dl>
+</section>
+
+{% if invitations %}
+<h2>Invitations</h2>
+<ul class="card list scroll">
+  {% for invite in invitations %}
+  <li>
+    <span class="avatar">{{ invite.group.name|first|upper }}</span>
+    <span class="grow"><strong>{{ invite.group.name }}</strong><small>Invited by {{ invite.inviter.name }}</small></span>
+    <form method="post" action="{% url 'invite_respond' invite.pk 'accept' %}">{% csrf_token %}<button class="btn small">Accept</button></form>
+    <form method="post" action="{% url 'invite_respond' invite.pk 'ignore' %}">{% csrf_token %}<button class="btn ghost small">Ignore</button></form>
+  </li>
+  {% endfor %}
+</ul>
+{% endif %}
+
+<h2>Your groups</h2>
+<div class="tiles scroll">
+  {% for group in groups %}
+  <a class="card group" href="{% url 'group' group.pk %}">
+    <span class="avatar square">{{ group.name|first|upper }}</span>
+    <h3>{{ group.name }}</h3>
+    <small>{{ group.member_count }} member{{ group.member_count|pluralize }}, created {{ group.created_at|date:"j M Y" }}</small>
+    <p>{% include "balance.html" with value=group.net %}</p>
+  </a>
+  {% empty %}
+  <div class="card empty"><h3>No groups yet</h3><p>Create one and invite your friends.</p><a class="btn" href="{% url 'group_create' %}">Create a group</a></div>
+  {% endfor %}
+</div>
+{% endblock %}

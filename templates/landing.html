@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="pill">Free for friends and flatmates</p>
+    <h1>Split the bill.<br><em>Keep the friendship.</em></h1>
+    <p class="lead">Log what you spend together and Hostribe works out who owes whom, in the fewest possible payments.</p>
+    <div class="cluster">
+      <a class="btn large" href="{% url 'signup' %}">Start splitting</a>
+      <a class="btn ghost large" href="{% url 'login' %}">I have an account</a>
+    </div>
+  </div>
+  <div class="receipt" aria-label="Example of a split dinner bill">
+    <div class="between"><strong>Friday dinner</strong><span class="tag">Equal split</span></div>
+    <p class="total">4,500.00</p>
+    <ul class="list">
+      <li><span class="avatar">A</span><span class="grow">Ali paid</span><strong class="positive">Gets 3,000.00</strong></li>
+      <li><span class="avatar">S</span><span class="grow">Sara</span><strong class="negative">Owes 1,500.00</strong></li>
+      <li><span class="avatar">H</span><span class="grow">Hamza</span><strong class="negative">Owes 1,500.00</strong></li>
+    </ul>
+  </div>
+</section>
+<section class="tiles">
+  <article class="card feature"><span class="step">1</span><h2>Make a group</h2><p>A trip, a flat or a party. Invite people by email.</p></article>
+  <article class="card feature"><span class="step">2</span><h2>Add expenses</h2><p>Split equally or give each person an exact share.</p></article>
+  <article class="card feature"><span class="step">3</span><h2>Settle up</h2><p>Follow the suggested payments and record them.</p></article>
+</section>
+{% endblock %}

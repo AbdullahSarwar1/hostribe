@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}{{ group.name }} | Hostribe{% endblock %}
+{% block content %}
+<section class="banner">
+  <div class="between">
+    <div>
+      <h1>{{ group.name }}</h1>
+      <div class="cluster stack">{% for member in members %}<span class="avatar" title="{{ member.name }}">{{ member.name|first|upper }}</span>{% endfor %}</div>
+      <p>{% for member in members %}{{ member.name }}{% if member == user %} (you){% endif %}{% if not forloop.last %}, {% endif %}{% endfor %}</p>
+    </div>
+    <a class="btn sun" href="{% url 'expense_create' group.pk %}">Add expense</a>
+  </div>
+  <dl class="stats">
+    <div><dt>Total spending</dt><dd>{{ total|floatformat:"2g" }}</dd></div>
+    <div><dt>Your balance</dt><dd>{% include "balance.html" with value=net %}</dd></div>
+  </dl>
+</section>
+
+<div class="cluster toolbar">
+  <a class="btn ghost small" href="{% url 'settle' group.pk %}">Record payment</a>
+  <a class="btn ghost small" href="{% url 'group_invite' group.pk %}">Invite member</a>
+  <a class="btn small" href="{% url 'fairness' group.pk %}">Work and AI agent</a>
+  <a class="btn ghost small" href="{% url 'payments' group.pk %}">Payment history</a>
+  <a class="btn ghost small" href="{% url 'activity' group.pk %}">Recent activity</a>
+  <a class="btn ghost small" href="{% url 'group_export' group.pk %}">Export CSV</a>
+  <form method="post" action="{% url 'group_leave' group.pk %}" data-confirm="Leave this group?">{% csrf_token %}<button class="btn warn small">Leave group</button></form>
+</div>
+
+<div class="columns">
+  <section>
+    <h2>Expenses</h2>
+    <div class="scroll">
+    {% for expense in expenses %}
+    <article class="card expense">
+      <div class="cluster">
+        <time class="day" datetime="{{ expense.date|date:'Ymd' }}"><b>{{ expense.date|date:"j" }}</b>{{ expense.date|date:"M" }}</time>
+        <div class="grow"><strong>{{ expense.description }}</strong><small>Paid by {{ expense.paid_by.name }}</small></div>
+        <strong class="amount">{{ expense.amount|floatformat:"2g" }}</strong>
+      </div>
+      <details>
+        <summary>{{ expense.get_split_type_display }}</summary>
+        <ul class="list">
+          {% for split in expense.splits.all %}<li><span class="grow">{{ split.user.name }}</span><span>{{ split.amount|floatformat:"2g" }}</span></li>{% endfor %}
+        </ul>
+        <div class="cluster">
+          <a class="btn ghost small" href="{% url 'expense_update' expense.pk %}">Edit</a>
+          <form method="post" action="{% url 'expense_delete' expense.pk %}" data-confirm="Delete this expense?">{% csrf_token %}<button class="btn warn small">Delete</button></form>
+        </div>
+      </details>
+    </article>
+    {% empty %}
+    <p class="card empty">No expenses yet. Add the first one.</p>
+    {% endfor %}
+    </div>
+  </section>
+
+  <section>
+    <h2>Who pays whom</h2>
+    <div class="scroll">
+    {% for item in settlements %}
+    <div class="card cluster">
+      <span class="avatar">{{ item.payer.name|first|upper }}</span>
+      <span class="grow"><strong>{{ item.payer.name }}</strong> pays <strong>{{ item.payee.name }}</strong><small class="amount">{{ item.amount|floatformat:"2g" }}</small></span>
+      <a class="btn small" href="{% url 'settle' group.pk %}?payer={{ item.payer.pk }}&amp;payee={{ item.payee.pk }}&amp;amount={{ item.amount|stringformat:'s' }}">Settle up</a>
+    </div>
+    {% empty %}
+    <p class="card empty">Everyone is settled up.</p>
+    {% endfor %}
+    </div>
+
+    <h2>Balances</h2>
+    <ul class="card list scroll">
+      {% for row in balances %}
+      <li>
+        <span class="avatar">{{ row.user.name|first|upper }}</span>
+        <span class="grow">{{ row.user.name }}<small>Paid {{ row.paid|floatformat:"2g" }}, share {{ row.share|floatformat:"2g" }}</small></span>
+        {% include "balance.html" with value=row.net %}
+      </li>
+      {% endfor %}
+    </ul>
+  </section>
+</div>
+{% endblock %}

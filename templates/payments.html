@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Payment history | Hostribe{% endblock %}
+{% block content %}
+<section class="sheet wide plain">
+  <p class="pill">{{ group.name }}</p>
+  <h1>Payment history</h1>
+  <ul class="card list scroll">
+    {% for payment in payments %}
+    <li>
+      <span class="grow"><strong>{{ payment.payer.name }}</strong> paid <strong>{{ payment.payee.name }}</strong><small>{{ payment.created_at|date:"j M Y" }}{% if payment.notes %}, {{ payment.notes }}{% endif %}</small></span>
+      <strong>{{ payment.amount|floatformat:"2g" }}</strong>
+      <form method="post" action="{% url 'payment_delete' payment.pk %}" data-confirm="Delete this payment?">{% csrf_token %}<button class="btn warn small">Delete</button></form>
+    </li>
+    {% empty %}
+    <li class="settled">No payments recorded yet.</li>
+    {% endfor %}
+  </ul>
+  <a class="btn ghost block" href="{% url 'group' group.pk %}">Back to group</a>
+</section>
+{% endblock %}
